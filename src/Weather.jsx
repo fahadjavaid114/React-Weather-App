@@ -1,83 +1,74 @@
-import React, { useState, useEffect, useRef } from "react";
-const useWeather = (city) => {
-  const [weatherData, setWeatherData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    if (!city) return;
-    const fetchWeather = async () => {
-      try {
-        setLoading(true);
-        setError("");
-        const API_KEY = "YOUR_API_KEY"; // replace this
-        const res = await fetch(
-          `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`
-        );
-        if (!res.ok) throw new Error("City not found");
-        const data = await res.json();
-        setWeatherData(data);
-      } catch (err) {
-        setError(err.message);
-        setWeatherData(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchWeather();
-  }, [city]);
-  return { weatherData, loading, error };
-};
+import React, { useState, useEffect, useRef } from 'react';
+import { useWeather } from './useWeather.js';
+import { supportedCities } from './sampleWeather.js';
+
+const apiKey = import.meta.env.VITE_OPENWEATHER_API_KEY?.trim() || '';
+
+function getBackground(data) {
+  if (!data) return '#f0f0f0';
+  const condition = data.weather[0].main.toLowerCase();
+  if (condition.includes('rain') || condition.includes('drizzle')) return '#4a90e2';
+  if (condition.includes('clear')) return '#f7d794';
+  return '#dfe6e9';
+}
+
+function conditionIcon(condition) {
+  return ({ Clear: '☀️', Rain: '🌧️', Drizzle: '🌦️', Clouds: '☁️', Snow: '❄️', Thunderstorm: '⛈️' })[condition] || '🌡️';
+}
+
 const WeatherApp = () => {
-  const [city, setCity] = useState("");
-  const [searchCity, setSearchCity] = useState("");
+  const [city, setCity] = useState('');
+  const [search, setSearch] = useState(null);
   const inputRef = useRef(null);
-  const { weatherData, loading, error } = useWeather(searchCity);
-  useEffect(() => {
-    inputRef.current.focus();
-  }, []);
-  const handleSearch = () => {
-    setSearchCity(city);
+  const { weatherData, loading, error } = useWeather(search, apiKey);
+  const condition = weatherData?.weather?.[0]?.main;
+
+  useEffect(() => { inputRef.current?.focus(); }, []);
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    if (city.trim()) setSearch({ city: city.trim() });
   };
+
   const handleClear = () => {
-    setCity("");
-    setSearchCity("");
-    inputRef.current.focus();
+    setCity('');
+    setSearch(null);
+    inputRef.current?.focus();
   };
-  const getBackground = () => {
-    if (!weatherData) return "#f0f0f0";
-    const condition = weatherData.weather[0].main.toLowerCase();
-    if (condition.includes("rain")) return "#4a90e2";
-    if (condition.includes("clear")) return "#f7d794";
-    return "#dfe6e9";
-  };
+
   return (
-    <div style={{ background: getBackground(), minHeight: "100vh", padding: "20px" }}>
-      <h1>🌤 Live Weather Dashboard</h1>
-      <input
-        ref={inputRef}
-        type="text"
-        value={city}
-        placeholder="Enter city..."
-        onChange={(e) => setCity(e.target.value)}
-      />
-      <button onClick={handleSearch}>Search</button>
-      <button onClick={handleClear}>Clear</button>
-      {}
-      {loading && <p>Fetching data...</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      {weatherData && (
-        <div>
-          <h2>{weatherData.name}</h2>
-          <p>🌡 Temp: {weatherData.main.temp}°C</p>
-          <p>☁ Condition: {weatherData.weather[0].main}</p>
-          {}
-          <img
-            src={`https://openweathermap.org/img/wn/${weatherData.weather[0].icon}@2x.png`}
-            alt="weather icon"
-          />
+    <main className="weather-dashboard" style={{ background: getBackground(weatherData) }}>
+      <section className="weather-panel">
+        <header>
+          <p className="mode">{apiKey ? 'Live provider mode' : 'Offline sample mode'}</p>
+          <h1>Weather Dashboard</h1>
+          <p>{apiKey ? 'Search for current city weather.' : 'Illustrative conditions only, not live weather.'}</p>
+        </header>
+        <form onSubmit={handleSearch}>
+          <label htmlFor="city">City name</label>
+          <div className="search-row">
+            <input id="city" ref={inputRef} type="search" value={city}
+              placeholder="Enter city..." onChange={event => setCity(event.target.value)} required />
+            <button type="submit">Search</button>
+            <button type="button" className="secondary" onClick={handleClear}>Clear</button>
+          </div>
+        </form>
+        {!apiKey && <p className="sample-hint">Try {supportedCities.join(', ')}.</p>}
+        <div aria-live="polite" aria-busy={loading}>
+          {loading && <p className="status">Fetching data...</p>}
+          {error && <p role="alert" className="error">{error}</p>}
+          {weatherData && (
+            <article className="weather-result">
+              <span className="weather-icon" role="img" aria-label={condition}>{conditionIcon(condition)}</span>
+              <h2>{weatherData.name}</h2>
+              <p className="temperature">{weatherData.main.temp}°C</p>
+              <p>Condition: {condition}</p>
+            </article>
+          )}
         </div>
-      )}
-    </div>
+      </section>
+    </main>
   );
 };
+
 export default WeatherApp;
