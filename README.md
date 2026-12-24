@@ -2,6 +2,8 @@
 
 A city-based weather dashboard originally built by **Fahad Javaid** as a Web Technologies exercise. The React component has been packaged as a runnable local project, with an offline sample mode and optional OpenWeatherMap integration.
 
+**Live demo:** [Open on GitHub Pages](https://fahadjavaid114.github.io/React-Weather-App/)
+
 ## Features
 
 - City search by button or Enter
@@ -52,3 +54,7 @@ npm run build
 The tests cover offline fixtures, input normalization, unsupported cities, request encoding, Celsius units, response validation and provider errors using mocked responses. No live credential is required for testing. Live provider access depends on a valid key, connectivity and the provider's terms and limits.
 
 The static build supports GitHub Pages. Public builds use offline sample data only, without an API key.
+
+## GitHub Pages deployment
+
+The `gh-pages` branch contains only the static sample-data build. Rebuild using `npm ci` and `npm run build` **with no live weather API key**, then publish only `dist/` files and `.nojekyll`. This public demo does not display live weather.
