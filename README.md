@@ -51,4 +51,4 @@ npm run build
 
 The tests cover offline fixtures, input normalization, unsupported cities, request encoding, Celsius units, response validation and provider errors using mocked responses. No live credential is required for testing. Live provider access depends on a valid key, connectivity and the provider's terms and limits.
 
-No deployment is configured.
+The static build supports GitHub Pages. Public builds use offline sample data only, without an API key.
