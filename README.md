@@ -1,8 +1,8 @@
 # React Weather App
 
-A city-based weather dashboard originally built by **Fahad Javaid** as a Web Technologies exercise. The React component has been packaged as a runnable local project, with an offline sample mode and optional OpenWeatherMap integration.
+**Live demo:** [https://fahadjavaid114.github.io/React-Weather-App/](https://fahadjavaid114.github.io/React-Weather-App/)
 
-**Live demo:** [Open on GitHub Pages](https://fahadjavaid114.github.io/React-Weather-App/)
+A city-based weather dashboard originally built by **Fahad Javaid** as a Web Technologies exercise. The React component has been packaged as a runnable local project, with an offline sample mode and optional OpenWeatherMap integration.
 
 ## Features
 
@@ -12,7 +12,14 @@ A city-based weather dashboard originally built by **Fahad Javaid** as a Web Tec
 - Accessible loading, error and clear/reset states
 - Offline illustrative data for six cities: Lahore, Karachi, Islamabad, London, Tokyo and Sydney
 
-## Getting started
+## Local run setup
+
+Clone the repository (or download its ZIP and open the extracted folder):
+
+```sh
+git clone https://github.com/fahadjavaid114/React-Weather-App.git
+cd React-Weather-App
+```
 
 Requires Node.js 22.12+ and npm.
 
